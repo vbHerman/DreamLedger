@@ -5,7 +5,8 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:DreamLedger"
         mc:Ignorable="d"
-        Title="梦幻记账助手" Height="600" Width="900">
+        Title="梦幻记账助手" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen">
     <Grid>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="180"/>
@@ -13,15 +14,15 @@
         </Grid.ColumnDefinitions>
 
         <!-- 侧边导航栏 -->
-        <StackPanel Grid.Column="0" Background="#F5F5F5">
-            <Button Content="仪表盘" Command="{Binding ShowDashboardCommand}" Margin="10"/>
-            <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10"/>
-            <Button Content="统计" Command="{Binding ShowStatsCommand}" Margin="10"/>
-            <Button Content="物品库" Command="{Binding ShowItemsCommand}" Margin="10"/>
-            <Button Content="设置" Command="{Binding ShowSettingsCommand}" Margin="10"/>
+        <StackPanel Grid.Column="0" Background="#F5F5F5" Margin="0,0,1,0">
+            <Button Content="仪表盘" Command="{Binding ShowDashboardCommand}" Margin="10,20,10,5" Height="40"/>
+            <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10,5" Height="40"/>
+            <Button Content="统计" Command="{Binding ShowStatsCommand}" Margin="10,5" Height="40"/>
+            <Button Content="物品库" Command="{Binding ShowItemsCommand}" Margin="10,5" Height="40"/>
+            <Button Content="设置" Command="{Binding ShowSettingsCommand}" Margin="10,5" Height="40"/>
         </StackPanel>
 
-        <!-- 内容区域 -->
-        <ContentControl Grid.Column="1" Content="{Binding CurrentView}" Margin="20"/>
+        <!-- 内容区域（右侧） -->
+        <ContentControl Grid.Column="1" Content="{Binding CurrentView}" Margin="15"/>
     </Grid>
 </Window>

@@ -12,12 +12,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DreamLedger.Views
+namespace DreamLedger
 {
     /// <summary>
     /// DashboardView.xaml 的交互逻辑
     /// </summary>
-    public partial class DashboardView : Window
+    public partial class DashboardView : UserControl
     {
         public DashboardView()
         {

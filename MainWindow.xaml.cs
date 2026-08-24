@@ -19,6 +19,7 @@ namespace DreamLedger
         public MainWindow()
         {
             InitializeComponent();
+            this.DataContext = new MainViewModel();
         }
     }
 }

@@ -12,12 +12,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DreamLedger.Views
+namespace DreamLedger
 {
     /// <summary>
     /// StatsView.xaml 的交互逻辑
     /// </summary>
-    public partial class StatsView : Window
+    public partial class StatsView : UserControl
     {
         public StatsView()
         {

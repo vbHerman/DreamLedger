@@ -12,12 +12,12 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Shapes;
 
-namespace DreamLedger.Views
+namespace DreamLedger
 {
     /// <summary>
     /// ItemsView.xaml 的交互逻辑
     /// </summary>
-    public partial class ItemsView : Window
+    public partial class ItemsView : UserControl
     {
         public ItemsView()
         {

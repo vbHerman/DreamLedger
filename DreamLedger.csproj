@@ -10,6 +10,7 @@
 
   <ItemGroup>
     <Folder Include="Assets\icons\" />
+    <Folder Include="ViewModels\Helper\" />
   </ItemGroup>
 
   <ItemGroup>
