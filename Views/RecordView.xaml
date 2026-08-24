@@ -15,8 +15,11 @@
         <!-- 录入区域 -->
         <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
             <Label Content="物品名称：" VerticalAlignment="Center"/>
-            <TextBox Text="{Binding ItemName, UpdateSourceTrigger=PropertyChanged}" 
-                     Width="150" Margin="0,0,15,0" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding ItemNames}" 
+              SelectedItem="{Binding ItemName, UpdateSourceTrigger=PropertyChanged}"
+              Width="150" Margin="0,0,15,0" VerticalAlignment="Center"
+              IsEditable="False" />
+            <!-- 是否允许手动输入，根据需要设置 -->
             <Label Content="现金（万两）：" VerticalAlignment="Center"/>
             <TextBox Text="{Binding CashAmount, UpdateSourceTrigger=PropertyChanged}" 
                      Width="100" Margin="0,0,15,0" VerticalAlignment="Center"/>

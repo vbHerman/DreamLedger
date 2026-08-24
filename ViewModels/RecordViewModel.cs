@@ -14,6 +14,8 @@ namespace DreamLedger
     public class RecordViewModel : INotifyPropertyChanged
     {
         // 记录集合
+        //物品下拉列表的数据源
+        public List<string> ItemNames { get; set; }
         private ObservableCollection<GainRecord> _gainRecords;
         public ObservableCollection<GainRecord> GainRecords
         {
@@ -44,6 +46,8 @@ namespace DreamLedger
 
         public RecordViewModel()
         {
+            // 初始化下拉数据源（模拟数据，后续可替换）
+            ItemNames = new List<string> { "物品1", "物品2", "物品3" };
             GainRecords = new ObservableCollection<GainRecord>();
             AddGainRecordCommand = new RelayCommand(AddGainRecord, CanAddGainRecord);
         }
