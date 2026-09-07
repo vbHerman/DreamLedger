@@ -8,15 +8,9 @@ namespace DreamLedger.Models
 {
     public class GainRecord
     {
-        public string ItemName { get; set; }
-        public int CashAmount { get; set; }          // 现金单位为“万”或具体数值，按需
-        public DateTime RecordTime { get; set; }
-
-        public GainRecord(string itemName, int cashAmount)
-        {
-            ItemName = itemName;
-            CashAmount = cashAmount;
-            RecordTime = DateTime.Now;
-        }
+        public int Id { get; set; }                     // 主键
+        public string ItemName { get; set; }            // 物品名称
+        public int CashAmount { get; set; }             // 现金（单位：万两）
+        public DateTime RecordTime { get; set; }        // 记录时间
     }
 }

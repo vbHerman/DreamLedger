@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection.Emit;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -10,26 +11,19 @@ namespace DreamLedger.Services.Data
 {
     public class AppDbContext : DbContext
     {
-        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) { }
+        public AppDbContext(DbContextOptions<AppDbContext> options) : base(options)
+        {
+        }
 
-        public DbSet<Character> Characters { get; set; }
-        public DbSet<Item> Items { get; set; }
-        public DbSet<Record> Records { get; set; }
+        public DbSet<GainRecord> GainRecords { get; set; }
+        public DbSet<Config> Configs { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // 设置外键关系
-            modelBuilder.Entity<Record>()
-                .HasOne(r => r.Character)
-                .WithMany()
-                .HasForeignKey(r => r.CharacterId)
-                .OnDelete(DeleteBehavior.Cascade);
-
-            modelBuilder.Entity<Record>()
-                .HasOne(r => r.Item)
-                .WithMany()
-                .HasForeignKey(r => r.ItemId)
-                .OnDelete(DeleteBehavior.SetNull);
+            // 种子数据：默认点卡单价（10000 两/点）
+            modelBuilder.Entity<Config>().HasData(
+                new Config { Id = 1, Key = "PointCardPrice", Value = "10000", Description = "每点点卡对应的现金（两）" }
+            );
         }
     }
 }

@@ -1,13 +1,13 @@
-﻿using System.ComponentModel;
+﻿using System.Windows.Input;
+using System.ComponentModel;
 using System.Runtime.CompilerServices;
-using System.Windows.Input;
 
-namespace DreamLedger
+namespace DreamLedger.ViewModels
 {
     public class MainViewModel : INotifyPropertyChanged
     {
-        // 子 ViewModel 实例（可暴露给其他视图使用）
-        public RecordViewModel RecordVM { get; } = new RecordViewModel();
+        // 子 ViewModel
+        public RecordViewModel RecordVM { get; }
 
         // 导航属性
         private object _currentView;
@@ -18,36 +18,30 @@ namespace DreamLedger
         }
 
         // 导航命令
-        public ICommand ShowDashboardCommand { get; }
-        public ICommand ShowRecordCommand { get; }
-        public ICommand ShowStatsCommand { get; }
-        public ICommand ShowItemsCommand { get; }
-        public ICommand ShowSettingsCommand { get; }
+        public ICommand ShowDashboardCommand { get; private set; }
+        public ICommand ShowRecordCommand { get; private set; }
+        public ICommand ShowStatsCommand { get; private set; }
+        public ICommand ShowItemsCommand { get; private set; }
+        public ICommand ShowSettingsCommand { get; private set; }
 
-        public MainViewModel()
+        // 构造函数（依赖注入）
+        public MainViewModel(RecordViewModel recordViewModel)
         {
-            // 导航命令的实现：创建视图并设置 DataContext
-            ShowDashboardCommand = new RelayCommand(() =>
-            {
-                var view = new DashboardView();
-                // 如果有对应的 ViewModel，可以在这里设置
-                // view.DataContext = new DashboardViewModel();
-                CurrentView = view;
-            });
+            RecordVM = recordViewModel;
 
+            // 初始化命令（使用 this. 赋值）
+            ShowDashboardCommand = new RelayCommand(() => CurrentView = new DashboardView());
             ShowRecordCommand = new RelayCommand(() =>
             {
                 var view = new RecordView();
-                view.DataContext = RecordVM; // 绑定到子 ViewModel
+                view.DataContext = RecordVM;   // 绑定到子 ViewModel
                 CurrentView = view;
             });
-
-            // 其他命令类似（暂时用占位视图）
             ShowStatsCommand = new RelayCommand(() => CurrentView = new StatsView());
             ShowItemsCommand = new RelayCommand(() => CurrentView = new ItemsView());
             ShowSettingsCommand = new RelayCommand(() => CurrentView = new SettingsView());
 
-            // 默认显示记账页面
+            // 默认显示记账页
             ShowRecordCommand.Execute(null);
         }
 

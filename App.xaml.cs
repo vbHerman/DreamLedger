@@ -43,20 +43,24 @@ namespace DreamLedger
 
         protected override async void OnStartup(StartupEventArgs e)
         {
+            base.OnStartup(e);
+
+            // 启动依赖注入容器
             await AppHost.StartAsync();
 
-            // 确保数据库创建
-            var dbContext = AppHost.Services.GetRequiredService<AppDbContext>();
-            await dbContext.Database.EnsureCreatedAsync();
+            // 确保数据库创建（包括种子数据）
+            using (var scope = AppHost.Services.CreateScope())
+            {
+                var dbContext = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+                await dbContext.Database.EnsureCreatedAsync();   // 如果数据库不存在则创建，并应用 HasData 种子
+            }
 
-            // 初始化主窗口
+            // 创建主窗口，从容器获取 MainViewModel
             var mainWindow = new MainWindow
             {
                 DataContext = AppHost.Services.GetRequiredService<MainViewModel>()
             };
             mainWindow.Show();
-
-            base.OnStartup(e);
         }
 
         protected override async void OnExit(ExitEventArgs e)
