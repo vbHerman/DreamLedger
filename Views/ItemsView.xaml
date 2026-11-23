@@ -1,9 +1,107 @@
-﻿<UserControl  x:Class="DreamLedger.ItemsView" 
+﻿<UserControl x:Class="DreamLedger.ItemsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
-             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
-             mc:Ignorable="d" 
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
              d:DesignHeight="450" d:DesignWidth="600">
-    <TextBlock Text="物品库页面" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 物品清单 + 名称模糊筛选 -->
+        <Grid Grid.Row="0">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+                <TextBlock Text="名称筛选：" VerticalAlignment="Center" FontSize="13"/>
+                <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="220" Height="24" VerticalContentAlignment="Center"/>
+                <TextBlock Text="（输入文字，只显示名称包含该文字的物品）" VerticalAlignment="Center"
+                           FontSize="12" Foreground="Gray" Margin="10,0,0,0"/>
+            </StackPanel>
+
+            <ListView Grid.Row="1" ItemsSource="{Binding ItemsViewSource}"
+                      SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
+                      Margin="0,0,0,10">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="物品名称" Width="220"
+                                        DisplayMemberBinding="{Binding Name}"/>
+                        <GridViewColumn Header="价格" Width="110"
+                                        DisplayMemberBinding="{Binding Price}"/>
+                        <GridViewColumn Header="商人价格" Width="120"
+                                        DisplayMemberBinding="{Binding MerchantPrice}"/>
+                        <GridViewColumn Header="CBG价格" Width="120"
+                                        DisplayMemberBinding="{Binding CbgPrice}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </Grid>
+
+        <!-- 新增物品 -->
+        <GroupBox Grid.Row="1" Header="新增物品" Margin="0,0,0,10">
+            <WrapPanel Orientation="Horizontal" Margin="10,8">
+                <TextBlock Text="物品名称：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
+                         Width="180" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding NewPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="商人价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding NewMerchantPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="CBG价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding NewCbgPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <Button Content="添加" Command="{Binding AddItemCommand}"
+                        Width="80" Height="26"/>
+            </WrapPanel>
+        </GroupBox>
+
+        <!-- 修改选中物品 -->
+        <GroupBox Grid.Row="2" Header="修改选中物品">
+            <WrapPanel Orientation="Horizontal" Margin="10,8">
+                <TextBlock Text="物品名称：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
+                         Width="180" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding EditPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="商人价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding EditMerchantPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="CBG价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding EditCbgPriceText, UpdateSourceTrigger=PropertyChanged}"
+                         Width="90" Height="24" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <Button Content="保存修改" Command="{Binding SaveItemCommand}"
+                        Width="80" Height="26" Margin="0,0,8,0"/>
+                <Button Content="删除选中" Command="{Binding DeleteItemCommand}"
+                        Width="80" Height="26" Margin="0,0,15,0"/>
+                <TextBlock Text="（在列表中选中物品后修改或删除）" VerticalAlignment="Center"
+                           FontSize="12" Foreground="Gray"/>
+            </WrapPanel>
+        </GroupBox>
+
+        <!-- 操作提示 -->
+        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Margin="5,10,0,0" FontSize="12">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock">
+                    <Setter Property="Foreground" Value="#1A7F37"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding IsError}" Value="True">
+                            <Setter Property="Foreground" Value="Red"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
+    </Grid>
 </UserControl>

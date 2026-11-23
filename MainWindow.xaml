@@ -19,6 +19,7 @@
             <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10,5" Height="40"/>
             <Button Content="统计" Command="{Binding ShowStatsCommand}" Margin="10,5" Height="40"/>
             <Button Content="物品库" Command="{Binding ShowItemsCommand}" Margin="10,5" Height="40"/>
+            <Button Content="召唤兽" Command="{Binding ShowSummonBeastCommand}" Margin="10,5" Height="40"/>
             <Button Content="设置" Command="{Binding ShowSettingsCommand}" Margin="10,5" Height="40"/>
         </StackPanel>
 

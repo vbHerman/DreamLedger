@@ -20,7 +20,9 @@ namespace DreamLedger
                 {
                     // ... 这里是你的服务注册代码 ...
                     services.AddDbContext<AppDbContext>(options =>
-                        options.UseSqlite("Data Source=ledger.db"));
+                        options.UseSqlite(DatabaseConfig.ConnectionString));
+                    services.AddDbContextFactory<AppDbContext>(options =>
+                        options.UseSqlite(DatabaseConfig.ConnectionString));
                     services.AddScoped<IRecordRepository, RecordRepository>();
                     services.AddTransient<RecordService>();
                     services.AddTransient<StatisticsService>();
@@ -33,6 +35,7 @@ namespace DreamLedger
                     services.AddTransient<RecordViewModel>();
                     services.AddTransient<StatsViewModel>();
                     services.AddTransient<ItemsViewModel>();
+                    services.AddTransient<SummonBeastViewModel>();
                     services.AddTransient<SettingsViewModel>();
                     services.AddSingleton<IAccountingService, AccountingService>();
                 });

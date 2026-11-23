@@ -361,3 +361,8 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+
+# SQLite runtime database (created by the app)
+*.db
+*.db-shm
+*.db-wal

@@ -16,7 +16,7 @@ namespace DreamLedger.Services.Data
 
             // 注册 DbContext（使用 SQLite）
             services.AddDbContext<AppDbContext>(options =>
-                options.UseSqlite("Data Source=DreamLedger.db"));
+                options.UseSqlite(DatabaseConfig.ConnectionString));
 
             // 注册 ViewModels（生命周期根据需求）
             services.AddSingleton<MainViewModel>();           // 主 ViewModel 单例

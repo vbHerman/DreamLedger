@@ -184,6 +184,100 @@ namespace DreamLedger.ViewModels
             return !string.IsNullOrWhiteSpace(ItemName) && CashAmount > 0;
         }
 
+        // ---------- 收益计算 ----------
+        private string _startTimeText = "9:00";
+        public string StartTimeText
+        {
+            get => _startTimeText;
+            set { _startTimeText = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private string _endTimeText = "23:00";
+        public string EndTimeText
+        {
+            get => _endTimeText;
+            set { _endTimeText = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private int _accountCount = 5;
+        public int AccountCount
+        {
+            get => _accountCount;
+            set { _accountCount = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private double _coinIncomeWan = 1400;
+        public double CoinIncomeWan
+        {
+            get => _coinIncomeWan;
+            set { _coinIncomeWan = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private double _ratioRmb = 210;
+        public double RatioRmb
+        {
+            get => _ratioRmb;
+            set { _ratioRmb = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private double _ratioCoinWan = 3000;
+        public double RatioCoinWan
+        {
+            get => _ratioCoinWan;
+            set { _ratioCoinWan = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private double _pointsPerHour = 6;
+        public double PointsPerHour
+        {
+            get => _pointsPerHour;
+            set { _pointsPerHour = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        private double _rmbPerPoint = 0.1;
+        public double RmbPerPoint
+        {
+            get => _rmbPerPoint;
+            set { _rmbPerPoint = value; OnPropertyChanged(); Recalculate(); }
+        }
+
+        // 在线小时 = 结束时间 - 开始时间（跨天自动 +24 小时）
+        public double OnlineHours
+        {
+            get
+            {
+                if (!TimeSpan.TryParse(StartTimeText, out var start) ||
+                    !TimeSpan.TryParse(EndTimeText, out var end))
+                    return 0;
+
+                var span = end - start;
+                if (span < TimeSpan.Zero)
+                    span += TimeSpan.FromDays(1);
+                return span.TotalHours;
+            }
+        }
+
+        // 总点卡 = 在线小时 × 每小时点数 × 账号数量
+        public double TotalPoints => OnlineHours * PointsPerHour * AccountCount;
+
+        // 点卡人民币 = 总点卡 × 每点人民币
+        public double PointCardRmb => TotalPoints * RmbPerPoint;
+
+        // 收益人民币 = 游戏币收益（万）× 比例人民币 / 比例游戏币（万）
+        public double IncomeRmb => RatioCoinWan > 0 ? CoinIncomeWan * RatioRmb / RatioCoinWan : 0;
+
+        // 净收益 = 收益人民币 - 点卡人民币
+        public double NetRmb => IncomeRmb - PointCardRmb;
+
+        private void Recalculate()
+        {
+            OnPropertyChanged(nameof(OnlineHours));
+            OnPropertyChanged(nameof(TotalPoints));
+            OnPropertyChanged(nameof(PointCardRmb));
+            OnPropertyChanged(nameof(IncomeRmb));
+            OnPropertyChanged(nameof(NetRmb));
+        }
+
         // ---------- INotifyPropertyChanged ----------
         public event PropertyChangedEventHandler PropertyChanged;
         protected void OnPropertyChanged([CallerMemberName] string propertyName = null)

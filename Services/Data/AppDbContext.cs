@@ -15,6 +15,10 @@ namespace DreamLedger.Services.Data
         {
         }
 
+        public DbSet<Character> Characters { get; set; }
+        public DbSet<Item> Items { get; set; }
+        public DbSet<Record> Records { get; set; }
+        public DbSet<SummonBeast> SummonBeasts { get; set; }
         public DbSet<GainRecord> GainRecords { get; set; }
         public DbSet<Config> Configs { get; set; }
 
