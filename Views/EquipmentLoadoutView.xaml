@@ -1,0 +1,233 @@
+<UserControl x:Class="DreamLedger.EquipmentLoadoutView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d"
+             d:DesignHeight="600" d:DesignWidth="900">
+    <UserControl.Resources>
+        <Style x:Key="FieldLabel" TargetType="TextBlock">
+            <Setter Property="Width" Value="66"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="FontSize" Value="12"/>
+        </Style>
+        <Style x:Key="FieldInput" TargetType="TextBox">
+            <Setter Property="Width" Value="140"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+            <!-- 标记数值输入框，供 code-behind 在 Loaded 时统一挂事件（不用 EventSetter，避免 WPF 写 Temp 临时文件） -->
+            <Setter Property="Tag" Value="NumericField"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid Margin="5">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 已保存配装方案 -->
+        <ListView Grid.Row="0" ItemsSource="{Binding Loadouts}"
+                  SelectedItem="{Binding SelectedLoadout, Mode=TwoWay}"
+                  Height="110" Margin="0,0,0,8">
+            <ListView.View>
+                <GridView>
+                    <GridViewColumn Header="方案名称" Width="180" DisplayMemberBinding="{Binding Name}"/>
+                    <GridViewColumn Header="种族" Width="70" DisplayMemberBinding="{Binding Race}"/>
+                    <GridViewColumn Header="总价格" Width="100" DisplayMemberBinding="{Binding TotalPrice, StringFormat={}{0:F2}}"/>
+                    <GridViewColumn Header="总速度" Width="100" DisplayMemberBinding="{Binding TotalSpeed, StringFormat={}{0:F2}}"/>
+                    <GridViewColumn Header="总防御" Width="100" DisplayMemberBinding="{Binding TotalDefense, StringFormat={}{0:F2}}"/>
+                </GridView>
+            </ListView.View>
+        </ListView>
+
+        <!-- 装备属性输入 -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel LostFocus="Form_LostFocus">
+                <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="方案名称" Style="{StaticResource FieldLabel}" Width="80"/>
+                    <TextBox Text="{Binding Current.Name, UpdateSourceTrigger=LostFocus}"
+                             Width="220" Height="26" VerticalContentAlignment="Center" Margin="0,0,20,0"/>
+                    <TextBlock Text="种族" Style="{StaticResource FieldLabel}" Width="50"/>
+                    <ComboBox ItemsSource="{Binding Races}"
+                              SelectedItem="{Binding SelectedRace, Mode=TwoWay}"
+                              Width="100" Height="26" VerticalContentAlignment="Center"
+                              ToolTip="切换种族会自动切换力量转伤害系数"/>
+                </WrapPanel>
+
+                <WrapPanel Orientation="Horizontal">
+                    <!-- 人物基础属性 -->
+                    <GroupBox Header="人物基础属性" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="伤害" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseDamage, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseMagicDamage, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseSpeed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseDefense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="血气" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseHp, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法防" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.BaseMagicDefense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 头盔 -->
+                    <GroupBox Header="头盔" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Helmet_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="命中" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Helmet_Hit, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Helmet_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 腰带 -->
+                    <GroupBox Header="腰带" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Belt_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="气血" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Belt_Hp, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Belt_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Belt_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 鞋子 -->
+                    <GroupBox Header="鞋子" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="敏捷" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Shoes_Agility, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Shoes_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Shoes_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Shoes_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 衣服 -->
+                    <GroupBox Header="衣服" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Clothes_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="力量" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Clothes_Strength, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="敏捷" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Clothes_Agility, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="魔力" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Clothes_Magic, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Clothes_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 武器 -->
+                    <GroupBox Header="武器" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="伤害" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Damage, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="命中" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Hit, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="敏捷" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Agility, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="力量" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Strength, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="魔力" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Magic, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="耐力" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Endurance, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="体质" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Constitution, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Weapon_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 项链 -->
+                    <GroupBox Header="项链" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="灵力" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Necklace_Spirit, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Necklace_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 耳饰 -->
+                    <GroupBox Header="耳饰" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Earring_MagDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Earring_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="物伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Earring_PhyDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Earring_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 戒子 -->
+                    <GroupBox Header="戒子" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Ring_MagDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Ring_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="物伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Ring_PhyDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Ring_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 配饰 -->
+                    <GroupBox Header="配饰" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="气血" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Accessory_Hp, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法防" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Accessory_MagDef, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Accessory_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Accessory_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Accessory_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 手镯 -->
+                    <GroupBox Header="手镯" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="气血" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Bracelet_Hp, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法防" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Bracelet_MagDef, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Bracelet_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.Bracelet_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 阳魄 -->
+                    <GroupBox Header="阳魄" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="速度" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YangPo_Speed, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YangPo_MagDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="物伤" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YangPo_PhyDmg, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YangPo_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+
+                    <!-- 阴魄 -->
+                    <GroupBox Header="阴魄" Width="250" Margin="0,0,10,10">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="气血" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YinPo_Hp, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="防御" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YinPo_Defense, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="法防" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YinPo_MagDef, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><TextBlock Text="价格" Style="{StaticResource FieldLabel}"/><TextBox Style="{StaticResource FieldInput}" Text="{Binding Current.YinPo_Price, UpdateSourceTrigger=LostFocus}"/></StackPanel>
+                        </StackPanel>
+                    </GroupBox>
+                </WrapPanel>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- 汇总 -->
+        <GroupBox Grid.Row="2" Header="汇总" Margin="0,0,0,8">
+            <WrapPanel Orientation="Horizontal" Margin="8,6">
+                <TextBlock Text="总价格：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentTotalPrice, Mode=OneWay, StringFormat={}{0:F2}}" Width="100"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="总速度：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentTotalSpeed, Mode=OneWay, StringFormat={}{0:F2}}" Width="100"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="总防御：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentTotalDefense, Mode=OneWay, StringFormat={}{0:F2}}" Width="100"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="武器法伤：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentWeaponMagicDamage, Mode=OneWay, StringFormat={}{0:F2}}" Width="100"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="武器总伤害：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentWeaponTotalDamage, Mode=OneWay, StringFormat={}{0:F2}}" Width="100"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <TextBlock Text="力量转伤害系数：" VerticalAlignment="Center"/>
+                <TextBox Text="{Binding CurrentStrengthToDamageRatio, Mode=OneWay, StringFormat={}{0:F2}}" Width="80"
+                         Height="24" IsReadOnly="True" Background="#F0F0F0" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+                <Button Content="刷新汇总" Command="{Binding RefreshSummaryCommand}" Width="80" Height="26"/>
+            </WrapPanel>
+        </GroupBox>
+
+        <!-- 操作 -->
+        <StackPanel Grid.Row="3" Orientation="Horizontal" Margin="5,4,0,0">
+            <Button Content="添加方案" Command="{Binding AddCommand}" Width="90" Height="28" Margin="0,0,8,0"/>
+            <Button Content="保存修改" Command="{Binding SaveCommand}" Width="90" Height="28" Margin="0,0,8,0"/>
+            <Button Content="删除选中" Command="{Binding DeleteCommand}" Width="90" Height="28" Margin="0,0,15,0"/>
+            <TextBlock Text="{Binding StatusMessage}" VerticalAlignment="Center" Foreground="#1A7F37"/>
+        </StackPanel>
+    </Grid>
+</UserControl>

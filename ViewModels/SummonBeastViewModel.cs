@@ -54,6 +54,7 @@ namespace DreamLedger.ViewModels
         public ICommand SaveCommand { get; }
         public ICommand DeleteCommand { get; }
         public ICommand CalculateCommand { get; }
+        public ICommand ClearCommand { get; }
 
         public SummonBeastViewModel(IDbContextFactory<AppDbContext> dbFactory)
         {
@@ -62,6 +63,7 @@ namespace DreamLedger.ViewModels
             SaveCommand = new RelayCommand(SaveBeast, () => SelectedBeast != null);
             DeleteCommand = new RelayCommand(DeleteBeast, () => SelectedBeast != null);
             CalculateCommand = new RelayCommand(Calculate);
+            ClearCommand = new RelayCommand(Clear);
             LoadBeasts();
         }
 
@@ -173,6 +175,15 @@ namespace DreamLedger.ViewModels
             OnPropertyChanged(nameof(Current));   // 实体未实现 INPC，通知界面刷新计算结果
         }
 
+        // ---------- 清空表单 ----------
+        private void Clear()
+        {
+            SelectedBeast = null;
+            Current = new SummonBeast();
+            StatusMessage = string.Empty;
+            CommandManager.InvalidateRequerySuggested();
+        }
+
         // ---------- 新增 ----------
         private void AddBeast()
         {
@@ -183,7 +194,7 @@ namespace DreamLedger.ViewModels
 
                 var beast = new SummonBeast();
                 beast.CopyFrom(Current);
-
+                beast.NormalizeNullsToZero();
 
                 db.SummonBeasts.Add(beast);
                 db.SaveChanges();
@@ -222,7 +233,7 @@ namespace DreamLedger.ViewModels
                 }
 
                 beast.CopyFrom(Current);
-
+                beast.NormalizeNullsToZero();
 
                 db.SaveChanges();
 

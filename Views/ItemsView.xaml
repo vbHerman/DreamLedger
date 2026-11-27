@@ -18,21 +18,35 @@
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
-            <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
+            <WrapPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,8">
                 <TextBlock Text="名称筛选：" VerticalAlignment="Center" FontSize="13"/>
                 <TextBox Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
                          Width="220" Height="24" VerticalContentAlignment="Center"/>
-                <TextBlock Text="（输入文字，只显示名称包含该文字的物品）" VerticalAlignment="Center"
+                <CheckBox Content="全选"
+                          IsChecked="{Binding IsAllSelected, Mode=TwoWay}"
+                          ToolTip="勾选当前筛选结果；再次点击取消全选"
+                          VerticalAlignment="Center" Margin="15,0,0,0"/>
+                <TextBlock Text="（输入文字只显示名称包含该文字的物品；全选作用于当前筛选结果）"
+                           VerticalAlignment="Center"
                            FontSize="12" Foreground="Gray" Margin="10,0,0,0"/>
-            </StackPanel>
+            </WrapPanel>
 
             <ListView Grid.Row="1" ItemsSource="{Binding ItemsViewSource}"
                       SelectedItem="{Binding SelectedItem, Mode=TwoWay}"
                       Margin="0,0,0,10">
                 <ListView.View>
                     <GridView>
+                        <GridViewColumn Header="选择" Width="50">
+                            <GridViewColumn.CellTemplate>
+                                <DataTemplate>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              HorizontalAlignment="Center"/>
+                                </DataTemplate>
+                            </GridViewColumn.CellTemplate>
+                        </GridViewColumn>
                         <GridViewColumn Header="物品名称" Width="220"
                                         DisplayMemberBinding="{Binding Name}"/>
                         <GridViewColumn Header="价格" Width="110"
@@ -44,6 +58,34 @@
                     </GridView>
                 </ListView.View>
             </ListView>
+
+            <!-- 多选合计 -->
+            <GroupBox Grid.Row="2" Header="选中物品合计" Margin="0,0,0,10">
+                <WrapPanel Orientation="Horizontal" Margin="10,8">
+                    <TextBlock Text="选中数量：" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SelectedCountText, Mode=OneWay}" Width="60" Height="24"
+                             IsReadOnly="True" Background="#F0F0F0"
+                             VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+                    <TextBlock Text="价格合计：" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SelectedPriceSumText, Mode=OneWay}" Width="100" Height="24"
+                             IsReadOnly="True" Background="#F0F0F0"
+                             VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+                    <TextBlock Text="商人价格合计：" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SelectedMerchantPriceSumText, Mode=OneWay}" Width="100" Height="24"
+                             IsReadOnly="True" Background="#F0F0F0"
+                             VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+                    <TextBlock Text="CBG价格合计：" VerticalAlignment="Center"/>
+                    <TextBox Text="{Binding SelectedCbgPriceSumText, Mode=OneWay}" Width="100" Height="24"
+                             IsReadOnly="True" Background="#F0F0F0"
+                             VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+                    <TextBlock Text="勾选行后自动累加；再次点击“全选”取消全选。"
+                               VerticalAlignment="Center" FontSize="12" Foreground="Gray"/>
+                </WrapPanel>
+            </GroupBox>
         </Grid>
 
         <!-- 新增物品 -->

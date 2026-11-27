@@ -1,4 +1,4 @@
-﻿using DreamLedger.Services;
+using DreamLedger.Services;
 using DreamLedger.Services.Data;
 using DreamLedger.Services.Data.Repositories;
 using DreamLedger.ViewModels;
@@ -33,9 +33,10 @@ namespace DreamLedger
                     services.AddTransient<MainViewModel>();
                     services.AddTransient<DashboardViewModel>();
                     services.AddTransient<RecordViewModel>();
-                    services.AddTransient<StatsViewModel>();
                     services.AddTransient<ItemsViewModel>();
                     services.AddTransient<SummonBeastViewModel>();
+                    services.AddTransient<EquipmentLoadoutViewModel>();
+                    services.AddTransient<GuideViewModel>();
                     services.AddTransient<SettingsViewModel>();
                     services.AddSingleton<IAccountingService, AccountingService>();
                 });

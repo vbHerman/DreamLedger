@@ -5,5 +5,52 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              mc:Ignorable="d" 
              d:DesignHeight="450" d:DesignWidth="600">
-    <TextBlock Text="设置页面" FontSize="24" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+    <StackPanel Margin="20">
+        <TextBlock Text="Config 表管理" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <WrapPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <TextBlock Text="Key：" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox Text="{Binding ConfigKey, UpdateSourceTrigger=PropertyChanged}"
+                     Width="150" Height="26" VerticalContentAlignment="Center" Margin="21,0,15,0"/>
+            <TextBlock Text="Value：" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding ConfigValue, UpdateSourceTrigger=PropertyChanged}"
+                     Width="150" Height="26" VerticalContentAlignment="Center" Margin="0,0,15,0"/>
+
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                <TextBlock Text="描述：" VerticalAlignment="Center" Width="60"/>
+                <TextBox Text="{Binding ConfigDescription, UpdateSourceTrigger=PropertyChanged}"
+             Width="400" Height="26" VerticalContentAlignment="Center"/>
+            </StackPanel>
+            <!--<TextBlock Text="描述：" VerticalAlignment="Center"/>
+            <TextBox Text="{Binding ConfigDescription, UpdateSourceTrigger=PropertyChanged}"
+                     Width="200" Height="26" VerticalContentAlignment="Center"/>-->
+        </WrapPanel>
+
+        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+            <Button Content="新增" Command="{Binding AddConfigCommand}"
+                    Width="80" Height="30" Margin="0,0,8,0"/>
+            <Button Content="修改选中" Command="{Binding UpdateConfigCommand}"
+                    Width="90" Height="30" Margin="0,0,8,0"/>
+            <Button Content="删除选中" Command="{Binding DeleteConfigCommand}"
+                    Width="90" Height="30" Margin="0,0,15,0"/>
+            <TextBlock Text="（在下方表格中选中一行后修改或删除）" VerticalAlignment="Center"
+                       FontSize="12" Foreground="Gray"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding StatusMessage}" Foreground="Green" Margin="0,10,0,0"/>
+
+        <GroupBox Header="Config 表内容" Margin="0,20,0,0">
+            <ListView ItemsSource="{Binding Configs}"
+                      SelectedItem="{Binding SelectedConfig, Mode=TwoWay}" Height="180">
+                <ListView.View>
+                    <GridView>
+                        <GridViewColumn Header="Id" Width="60" DisplayMemberBinding="{Binding Id}"/>
+                        <GridViewColumn Header="Key" Width="130" DisplayMemberBinding="{Binding Key}"/>
+                        <GridViewColumn Header="Value" Width="100" DisplayMemberBinding="{Binding Value}"/>
+                        <GridViewColumn Header="Description" Width="220" DisplayMemberBinding="{Binding Description}"/>
+                    </GridView>
+                </ListView.View>
+            </ListView>
+        </GroupBox>
+    </StackPanel>
 </UserControl>

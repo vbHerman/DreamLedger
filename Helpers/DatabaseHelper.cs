@@ -1,53 +1,53 @@
-﻿using DreamLedger.Services.Data;
+﻿using DreamLedger.Models;
+using DreamLedger.Services.Data;
 using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
 using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 
 namespace DreamLedger.Helpers
 {
     public static class DatabaseHelper
     {
-        // 与 EF Core 共用同一个数据库文件和表（表名由 DbSet<Config> 决定，为 Configs）
-        private const string connectionString = DatabaseConfig.ConnectionString;
+        private static readonly DbContextOptions<AppDbContext> Options =
+            new DbContextOptionsBuilder<AppDbContext>()
+                .UseSqlite(DatabaseConfig.ConnectionString)
+                .Options;
 
-        // 初始化数据库和表（与 EF Core 生成的结构保持一致）
-        // 注意：应用启动时 EnsureCreated 已负责建表，此方法仅用于脱离 EF 的独立场景
+        private static AppDbContext CreateContext() => new AppDbContext(Options);
+
         public static void InitializeDatabase()
         {
-            using var connection = new SqliteConnection(connectionString);
-            connection.Open();
+            using var db = CreateContext();
+            db.Database.EnsureCreated();
 
-            var command = connection.CreateCommand();
-            command.CommandText = @"
+            // EnsureCreated 不会给已有库补建缺失表；EF Core 没有单表创建 API，DDL 仍通过 EF 执行
+            db.Database.ExecuteSqlRaw(@"
                 CREATE TABLE IF NOT EXISTS Configs (
                     Id INTEGER NOT NULL CONSTRAINT PK_Configs PRIMARY KEY AUTOINCREMENT,
                     Key TEXT NULL,
                     Value TEXT NULL,
                     Description TEXT NULL
-                );
-                INSERT OR IGNORE INTO Configs (Id, Key, Value, Description)
-                VALUES (1, 'PointCardPrice', '10000', '每点点卡对应的现金（两）');
-            ";
-            command.ExecuteNonQuery();
+                );");
+
+            if (!db.Configs.Any(c => c.Key == "PointCardPrice"))
+            {
+                db.Configs.Add(new Config
+                {
+                    Key = "PointCardPrice",
+                    Value = "1.43",
+                    Description = "每点点卡对应的现金（两）"
+                });
+                db.SaveChanges();
+            }
         }
 
-        // 读取配置值（库或表不存在时回落空串，由调用方使用默认值）
         public static string GetConfigValue(string key)
         {
             try
             {
-                using var connection = new SqliteConnection(connectionString);
-                connection.Open();
-
-                var command = connection.CreateCommand();
-                command.CommandText = "SELECT Value FROM Configs WHERE Key = $key";
-                command.Parameters.AddWithValue("$key", key);
-
-                var result = command.ExecuteScalar();
-                return result?.ToString() ?? string.Empty;
+                using var db = CreateContext();
+                return db.Configs.AsNoTracking()
+                                 .FirstOrDefault(c => c.Key == key)?.Value ?? string.Empty;
             }
             catch (SqliteException)
             {
@@ -55,17 +55,26 @@ namespace DreamLedger.Helpers
             }
         }
 
-        // 更新配置值
         public static void SetConfigValue(string key, string value)
         {
-            using var connection = new SqliteConnection(connectionString);
-            connection.Open();
+            using var db = CreateContext();
 
-            var command = connection.CreateCommand();
-            command.CommandText = "UPDATE Configs SET Value = $value WHERE Key = $key";
-            command.Parameters.AddWithValue("$key", key);
-            command.Parameters.AddWithValue("$value", value);
-            command.ExecuteNonQuery();
+            var config = db.Configs.FirstOrDefault(c => c.Key == key);
+            if (config == null)
+            {
+                db.Configs.Add(new Config
+                {
+                    Key = key,
+                    Value = value,
+                    Description = string.Empty
+                });
+            }
+            else
+            {
+                config.Value = value;
+            }
+
+            db.SaveChanges();
         }
     }
 }

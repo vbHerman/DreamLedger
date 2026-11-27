@@ -1,4 +1,4 @@
-﻿<Window x:Class="DreamLedger.MainWindow"
+<Window x:Class="DreamLedger.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
@@ -17,9 +17,10 @@
         <StackPanel Grid.Column="0" Background="#F5F5F5" Margin="0,0,1,0">
             <Button Content="仪表盘" Command="{Binding ShowDashboardCommand}" Margin="10,20,10,5" Height="40"/>
             <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10,5" Height="40"/>
-            <Button Content="统计" Command="{Binding ShowStatsCommand}" Margin="10,5" Height="40"/>
             <Button Content="物品库" Command="{Binding ShowItemsCommand}" Margin="10,5" Height="40"/>
             <Button Content="召唤兽" Command="{Binding ShowSummonBeastCommand}" Margin="10,5" Height="40"/>
+            <Button Content="角色配装模拟器" Command="{Binding ShowEquipmentLoadoutCommand}" Margin="10,5" Height="40"/>
+            <Button Content="游戏攻略" Command="{Binding ShowGuideCommand}" Margin="10,5" Height="40"/>
             <Button Content="设置" Command="{Binding ShowSettingsCommand}" Margin="10,5" Height="40"/>
         </StackPanel>
 

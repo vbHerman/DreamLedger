@@ -32,8 +32,30 @@ namespace DreamLedger.ViewModels
                 _searchText = value;
                 OnPropertyChanged();
                 _itemsView?.Refresh();
+                ClearSelection();   // 筛选后清空勾选，避免隐藏行继续计入合计
             }
         }
+
+        // ---------- 多选合计 ----------
+        private bool _isAllSelected;
+        private bool _suppressSelectionRefresh;
+
+        public bool IsAllSelected
+        {
+            get => _isAllSelected;
+            set
+            {
+                if (_isAllSelected == value) return;
+                _isAllSelected = value;
+                OnPropertyChanged();
+                SetAllVisibleSelected(value);
+            }
+        }
+
+        public string SelectedCountText { get; private set; } = "0";
+        public string SelectedPriceSumText { get; private set; } = "0.00";
+        public string SelectedMerchantPriceSumText { get; private set; } = "0.00";
+        public string SelectedCbgPriceSumText { get; private set; } = "0.00";
 
         private Item _selectedItem;
         public Item SelectedItem
@@ -174,10 +196,17 @@ namespace DreamLedger.ViewModels
                                    .OrderBy(i => i.Id)
                                    .ToList();
 
+                foreach (var oldItem in Items)
+                    oldItem.PropertyChanged -= Item_PropertyChanged;
+
                 Items.Clear();
                 foreach (var item in list)
+                {
+                    item.PropertyChanged += Item_PropertyChanged;
                     Items.Add(item);
+                }
                 _itemsView?.Refresh();
+                RefreshSelectionSums();
             }
             catch (Exception ex)
             {
@@ -220,6 +249,70 @@ namespace DreamLedger.ViewModels
                     command.CommandText = $@"ALTER TABLE ""Items"" ADD COLUMN ""{column}"" REAL NOT NULL DEFAULT 0";
                     command.ExecuteNonQuery();
                 }
+            }
+        }
+
+        // ---------- 多选合计 ----------
+        private void Item_PropertyChanged(object? sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(Item.IsSelected) && !_suppressSelectionRefresh)
+                RefreshSelectionSums();
+        }
+
+        private void SetAllVisibleSelected(bool selected)
+        {
+            var visible = _itemsView.Cast<Item>().ToList();
+
+            _suppressSelectionRefresh = true;
+            try
+            {
+                foreach (var item in visible)
+                    item.IsSelected = selected;
+            }
+            finally
+            {
+                _suppressSelectionRefresh = false;
+            }
+
+            RefreshSelectionSums();
+        }
+
+        private void ClearSelection()
+        {
+            _suppressSelectionRefresh = true;
+            try
+            {
+                foreach (var item in Items)
+                    item.IsSelected = false;
+            }
+            finally
+            {
+                _suppressSelectionRefresh = false;
+            }
+
+            RefreshSelectionSums();
+        }
+
+        private void RefreshSelectionSums()
+        {
+            var selected = Items.Where(i => i.IsSelected).ToList();
+            SelectedCountText = selected.Count.ToString();
+            SelectedPriceSumText = selected.Sum(i => i.Price).ToString("F2");
+            SelectedMerchantPriceSumText = selected.Sum(i => i.MerchantPrice).ToString("F2");
+            SelectedCbgPriceSumText = selected.Sum(i => i.CbgPrice).ToString("F2");
+
+            OnPropertyChanged(nameof(SelectedCountText));
+            OnPropertyChanged(nameof(SelectedPriceSumText));
+            OnPropertyChanged(nameof(SelectedMerchantPriceSumText));
+            OnPropertyChanged(nameof(SelectedCbgPriceSumText));
+
+            // 单项勾选变化时同步“全选”复选框状态
+            var visible = _itemsView.Cast<Item>().ToList();
+            var allSelected = visible.Count > 0 && visible.All(i => i.IsSelected);
+            if (_isAllSelected != allSelected)
+            {
+                _isAllSelected = allSelected;
+                OnPropertyChanged(nameof(IsAllSelected));
             }
         }
 
