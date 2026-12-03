@@ -7,7 +7,6 @@ namespace DreamLedger.ViewModels
     public class MainViewModel : INotifyPropertyChanged
     {
         // 子 ViewModel
-        public DashboardViewModel DashboardVM { get; }
         public RecordViewModel RecordVM { get; }
         public ItemsViewModel ItemsVM { get; }
         public SummonBeastViewModel SummonBeastVM { get; }
@@ -24,7 +23,6 @@ namespace DreamLedger.ViewModels
         }
 
         // 导航命令
-        public ICommand ShowDashboardCommand { get; private set; }
         public ICommand ShowRecordCommand { get; private set; }
         public ICommand ShowItemsCommand { get; private set; }
         public ICommand ShowSummonBeastCommand { get; private set; }
@@ -33,14 +31,12 @@ namespace DreamLedger.ViewModels
         public ICommand ShowSettingsCommand { get; private set; }
 
         // 构造函数（依赖注入）
-        public MainViewModel(DashboardViewModel dashboardViewModel,
-                             RecordViewModel recordViewModel, ItemsViewModel itemsViewModel,
+        public MainViewModel(RecordViewModel recordViewModel, ItemsViewModel itemsViewModel,
                              SummonBeastViewModel summonBeastViewModel,
                              EquipmentLoadoutViewModel equipmentLoadoutViewModel,
                              GuideViewModel guideViewModel,
                              SettingsViewModel settingsViewModel)
         {
-            DashboardVM = dashboardViewModel;
             RecordVM = recordViewModel;
             ItemsVM = itemsViewModel;
             SummonBeastVM = summonBeastViewModel;
@@ -49,12 +45,6 @@ namespace DreamLedger.ViewModels
             SettingsVM = settingsViewModel;
 
             // 初始化命令（使用 this. 赋值）
-            ShowDashboardCommand = new RelayCommand(() =>
-            {
-                var view = new DashboardView();
-                view.DataContext = DashboardVM;   // 绑定到子 ViewModel
-                CurrentView = view;
-            });
             ShowRecordCommand = new RelayCommand(() =>
             {
                 var view = new RecordView();

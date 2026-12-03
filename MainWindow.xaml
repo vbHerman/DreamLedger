@@ -15,8 +15,7 @@
 
         <!-- 侧边导航栏 -->
         <StackPanel Grid.Column="0" Background="#F5F5F5" Margin="0,0,1,0">
-            <Button Content="仪表盘" Command="{Binding ShowDashboardCommand}" Margin="10,20,10,5" Height="40"/>
-            <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10,5" Height="40"/>
+            <Button Content="记账" Command="{Binding ShowRecordCommand}" Margin="10,20,10,5" Height="40"/>
             <Button Content="物品库" Command="{Binding ShowItemsCommand}" Margin="10,5" Height="40"/>
             <Button Content="召唤兽" Command="{Binding ShowSummonBeastCommand}" Margin="10,5" Height="40"/>
             <Button Content="角色配装模拟器" Command="{Binding ShowEquipmentLoadoutCommand}" Margin="10,5" Height="40"/>

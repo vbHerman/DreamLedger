@@ -31,7 +31,6 @@ namespace DreamLedger
 
                     // 注册 ViewModel
                     services.AddTransient<MainViewModel>();
-                    services.AddTransient<DashboardViewModel>();
                     services.AddTransient<RecordViewModel>();
                     services.AddTransient<ItemsViewModel>();
                     services.AddTransient<SummonBeastViewModel>();
@@ -81,7 +80,6 @@ namespace DreamLedger
             services.AddSingleton<IAccountingService, AccountingService>();
 
             // 注册你的ViewModels（瞬时模式，每次请求都新建实例）
-            services.AddTransient<DashboardViewModel>();
             services.AddTransient<MainViewModel>();
             // ... 注册其他 ViewModels
 

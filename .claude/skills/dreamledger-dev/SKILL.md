@@ -1,6 +1,6 @@
 ---
 name: dreamledger-dev
-description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）中修改代码、新增页面或功能、修复构建错误、解释项目结构时使用。覆盖仪表盘换算、记账/计时、物品库多选合计与拼音选择器、召唤兽、角色配装模拟器、游戏攻略、设置页。
+description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）中修改代码、新增页面或功能、修复构建错误、解释项目结构时使用。覆盖记账/计时、物品库（含人民币与梦幻币换算、多选合计、拼音选择器）、召唤兽、角色配装模拟器、游戏攻略、设置页。
 ---
 
 # DreamLedger 开发指南
@@ -11,7 +11,7 @@ description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）
 
 梦幻西游玩家用的桌面记账工具：记录游戏收益、统计在线时长与点卡消耗、维护物品库，并附带召唤兽/配装模拟与攻略管理。
 技术栈：.NET 8 + WPF + MVVM + SQLite + EF Core 8。UI 与注释均为中文。
-主窗口左侧 7 个导航按钮（仪表盘 / 记账 / 物品库 / 召唤兽 / 角色配装模拟器 / 游戏攻略 / 设置），右侧 `ContentControl` 承载 `CurrentView`。7 个页面均已实现；仪表盘提供人民币(元)与梦幻币(万)换算，统计页已移除。
+主窗口左侧 6 个导航按钮（记账 / 物品库 / 召唤兽 / 角色配装模拟器 / 游戏攻略 / 设置），右侧 `ContentControl` 承载 `CurrentView`。6 个页面均已实现；统计页与仪表盘页均已移除，人民币(元)与梦幻币(万)换算已并入物品库页。
 
 ## 固定事实（先看这里，避免走弯路）
 
@@ -19,7 +19,7 @@ description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）
   - `Models/**` → `DreamLedger.Models`；`ViewModels/**` → `DreamLedger.ViewModels`；`Services/**`（顶层）→ `DreamLedger.Services`；`Helpers/**` → `DreamLedger.Helpers`（**例外：`RelayCommand.cs` 在 Helpers 目录但写在 `DreamLedger`**）。
   - 所有 View 的 code-behind 与 XAML `x:Class` 都是 `DreamLedger.XxxView`，不是 `DreamLedger.Views`。
   - `Services/Data/**` → `DreamLedger.Services.Data`（`AppDbContext`/`AppHost`/`DatabaseConfig`）；`Services/Data/Repositories/**` → `DreamLedger.Services.Data.Repositories`；**但 `Services/Data/Accounting/**` 两个文件写在 `DreamLedger.Services`**。
-- **导航是手动 new View，不是 DataTemplate，也不走容器解析**：`MainViewModel` 的命令里 `new XxxView()` 并赋 `DataContext`。7 个命令 `ShowDashboard/ShowRecord/ShowItems/ShowSummonBeast/ShowEquipmentLoadout/ShowGuide/ShowSettings` 均已绑定对应子 VM；统计页与 `ShowStatsCommand` 已删除。构造函数末尾执行 `ShowRecordCommand.Execute(null)`，启动即记账页。`MainWindow` 的 DataContext 由 `App.OnStartup` 注入（`MainWindow.xaml.cs:22` 的赋值是注释）。
+- **导航是手动 new View，不是 DataTemplate，也不走容器解析**：`MainViewModel` 的命令里 `new XxxView()` 并赋 `DataContext`。6 个命令 `ShowRecord/ShowItems/ShowSummonBeast/ShowEquipmentLoadout/ShowGuide/ShowSettings` 均已绑定对应子 VM；统计页与 `ShowStatsCommand`、仪表盘页与 `ShowDashboardCommand` 均已删除。构造函数末尾执行 `ShowRecordCommand.Execute(null)`，启动即记账页。`MainWindow` 的 DataContext 由 `App.OnStartup` 注入（`MainWindow.xaml.cs:22` 的赋值是注释）。
 - **存在三份 DI 配置，只有一份生效**：真正生效的是 `App.xaml.cs` 构造函数里的 `Host.CreateDefaultBuilder()`（L18–46）；`Services/Data/AppHost.cs` 是零调用的另一份容器（只注册 DbContext + MainViewModel(Singleton) + RecordViewModel）；`App.xaml.cs:78–91` 的私有 `ConfigureServices` 也是零调用的重复死代码。注意 `App.AppHost`（IHost 属性）会遮蔽同名静态类 `DreamLedger.Services.Data.AppHost`。
 - **数据访问现实**：所有业务 ViewModel 注入 `IDbContextFactory<AppDbContext>`（不要在长生命周期对象里持有 scoped DbContext）；`AppDbContext` 同时以 `AddDbContext` 与 `AddDbContextFactory` 注册。`IRecordRepository`/`RecordRepository` 有真实 EF CRUD、`RecordService` 有真实逻辑，构成闭环但**没有任何消费方**；`IAccountingService/AccountingService`、`StatisticsService`、`ItemService`、`DialogService` 都是空壳。配置（Configs 表）读写仍走静态 `Helpers/DatabaseHelper`。
 - **无 Migrations**：启动时 `dbContext.Database.EnsureCreatedAsync()` 建库（`App.xaml.cs:60`）。改了实体/表结构后删 `.db` 文件重新运行，不要期待自动迁移；`EnsureCreated` 不会给"已有部分表/列"的旧库补建缺失表列。当前事实标准是在各 ViewModel 里写 `EnsureTable`：`CREATE TABLE IF NOT EXISTS` + `PRAGMA table_info` + `ALTER TABLE ADD COLUMN`（必要时重命名旧列），共 5 处（DatabaseHelper 的 Configs 补表 + Items/SummonBeast/EquipmentLoadout/Guide）。这些 DDL 是"仅旧库补表/列"的合法例外，可用原生 `SqliteConnection`/`ExecuteSqlRaw`，并注明原因。
@@ -33,9 +33,9 @@ description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）
 | 路径 | 内容 |
 | --- | --- |
 | `App.xaml(.cs)` | 建 Host、注册服务/VM、EnsureCreated、创建主窗口；`StartupUri` 被注释；`OnExit` 停止并释放 Host |
-| `MainWindow.xaml(.cs)` | 左侧 7 个导航按钮 + 右侧 `ContentControl` 绑定 `CurrentView` |
-| `ViewModels/` | `MainViewModel`（导航）、`DashboardViewModel`（人民币/梦幻币换算）、`RecordViewModel`（物品选择弹窗 + 计时器 + 两套收益计算 + 内存记录列表）、`ItemsViewModel`（物品增删改查 + 名称模糊筛选 + 勾选合计）、`ItemSelectorViewModel`（汉字/拼音/首字母搜索 + 收藏 + 最近使用）、`SummonBeastViewModel`、`EquipmentLoadoutViewModel`、`GuideViewModel`、`SettingsViewModel`（Configs 通用增删改查） |
-| `Views/` | 8 个 XAML：`DashboardView`、`RecordView`、`ItemsView`、`ItemSelectorView`（唯一 `Window`，其余为 `UserControl`）、`SummonBeastView`、`EquipmentLoadoutView`、`GuideView`、`SettingsView` 全部实现；统计页 `StatsView` 已删除 |
+| `MainWindow.xaml(.cs)` | 左侧 6 个导航按钮 + 右侧 `ContentControl` 绑定 `CurrentView` |
+| `ViewModels/` | `MainViewModel`（导航）、`RecordViewModel`（物品选择弹窗 + 计时器 + 两套收益计算 + 内存记录列表）、`ItemsViewModel`（物品增删改查 + 名称模糊筛选 + 勾选合计 + 人民币/梦幻币换算）、`ItemSelectorViewModel`（汉字/拼音/首字母搜索 + 收藏 + 最近使用）、`SummonBeastViewModel`、`EquipmentLoadoutViewModel`、`GuideViewModel`、`SettingsViewModel`（Configs 通用增删改查） |
+| `Views/` | 7 个 XAML：`RecordView`、`ItemsView`、`ItemSelectorView`（唯一 `Window`，其余为 `UserControl`）、`SummonBeastView`、`EquipmentLoadoutView`、`GuideView`、`SettingsView` 全部实现；统计页 `StatsView` 与仪表盘页 `DashboardView` 均已删除 |
 | `Models/` | `Record`、`Item`、`Character`、`Config`、`GainRecord`、`SummonBeast`（名字 + 22 个可空数值字段）、`EquipmentLoadout`（人物基础属性 + 12 组装备属性 + 价格 + 种族 + NotMapped 汇总）、`Guide`（标题/分类/难度/纯文本正文/图片路径/更新时间）；`GuideCategoryNode` 是只用于 TreeView 的不入库模型 |
 | `Services/` | `RecordService`（真实但无人调用）；`StatisticsService`、`ItemService`、`DialogService` 空壳；`Data/Repositories` 有 EF CRUD 仓储；`Data/Accounting` 两个文件（namespace `DreamLedger.Services`）是空壳 |
 | `Helpers/` | `RelayCommand`（namespace `DreamLedger`）、`DatabaseHelper`（静态 EF Core 封装）、`DatabaseInitializer`（实现完整但零调用）、`PinyinHelper`（内置约 90 字映射，汉字/全拼/首字母三路匹配）、`IconHelper`（空壳） |
@@ -44,7 +44,7 @@ description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）
 ## 当前构建状态（2026-11-27 复核）
 
 - 上一次有明确记录的构建为 **2026-11-23：0 error**；既有大量 nullable 警告（CS8618/CS8625 等）属历史噪音，不要顺手大范围改，新增代码自己保持可空性正确即可。
-- 本次在 DSH 沙箱中 `dotnet build` **未能完成验证**，失败全部是环境原因而非 C# 编译错误：NuGet 源不可达（NU1900）、Roslyn/MSBuild 需要命名管道 `\\.\pipe\LOCAL\dotnet_*` 被沙箱拒绝（MSB3883）、提权重试时 `%TEMP%` 不可写（MSB1025）。因此**不能声称当前代码 0 error**；本次删除统计页、新增仪表盘换算后同样未能验证，在普通终端上交付前仍必须执行 `dotnet build -nologo -v q` 并确认 0 error。
+- 本次在 DSH 沙箱中 `dotnet build` **未能完成验证**，失败全部是环境原因而非 C# 编译错误：NuGet 源不可达（NU1900）、Roslyn/MSBuild 需要命名管道 `\\.\pipe\LOCAL\dotnet_*` 被沙箱拒绝（MSB3883）、提权重试时 `%TEMP%` 不可写（MSB1025）。因此**不能声称当前代码 0 error**；本次合并换算到物品库页、删除统计页与仪表盘页后同样未能验证，在普通终端上交付前仍必须执行 `dotnet build -nologo -v q` 并确认 0 error。
 
 ```bash
 dotnet build -nologo -v q       # 交付前必须 0 error
@@ -73,7 +73,7 @@ dotnet run                      # 运行时在进程工作目录生成 ledger.db
 | 任务 | 改动点 |
 | --- | --- |
 | 新增一个页面 | `Views/XxxView.xaml(.cs)` → `ViewModels/XxxViewModel.cs` → `App.xaml.cs` 有效构造函数里注册 VM → `MainViewModel` 加命令并 **给 View 绑定 DataContext** → `MainWindow.xaml` 加按钮。不要改成 DataTemplate 导航。 |
-| 调整仪表盘换算 | `Views/DashboardView.xaml` + `ViewModels/DashboardViewModel.cs`：默认比例 210 元 : 3000 万梦幻币，比例可改；**双向**换算——输入梦幻币(万)自动算人民币(元)（`RmbFromCoinText`），输入人民币(元)自动算梦幻币(万)（`CoinFromRmbText`），结果保留两位小数。统计页已删除，不再恢复。 |
+| 调整人民币/梦幻币换算 | 在 `ViewModels/ItemsViewModel.cs`（`RmbRatioText`/`CoinRatioText`/`DreamCoinInputText`/`RmbFromCoinText`/`RmbInputText`/`CoinFromRmbText` 与 `RecalculateRmb`/`RecalculateCoin`）+ `Views/ItemsView.xaml` 的换算 `Expander`（可折叠，默认展开）：默认比例 210 元 : 3000 万梦幻币，比例可改；**双向**换算——输入梦幻币(万)自动算人民币(元)，输入人民币(元)自动算梦幻币(万)，结果保留两位小数。 |
 | 新增实体/表 | `Models/Xxx.cs` → `AppDbContext` 加 `DbSet` 和约束 → 删库重建 → 必须补 `EnsureTable`（旧库兼容 DDL），需要时补仓储/服务。 |
 | 调整记账/计时/收益计算 | `ViewModels/RecordViewModel.cs` + `Views/RecordView.xaml`；注意上文"两套并行计算"与共用时间字段的耦合。 |
 | 调整物品库/多选合计 | `Models/Item.cs`、`ViewModels/ItemsViewModel.cs`、`Views/ItemsView.xaml`；保留 `SelectedItem` 单选编辑/删除逻辑。 |

@@ -1,4 +1,4 @@
-﻿<UserControl x:Class="DreamLedger.ItemsView"
+<UserControl x:Class="DreamLedger.ItemsView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -8,6 +8,7 @@
     <Grid Margin="5">
         <Grid.RowDefinitions>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
@@ -88,8 +89,47 @@
             </GroupBox>
         </Grid>
 
+        <!-- 人民币 / 梦幻币换算（可折叠） -->
+        <Expander Grid.Row="1" Header="人民币 / 梦幻币换算"
+                  IsExpanded="True" Margin="0,0,0,10"
+                  BorderBrush="#DDD" BorderThickness="1" Padding="10,8">
+            <StackPanel>
+                <!-- 比例设置：默认 210 元 : 3000 万梦幻币 -->
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <TextBlock Text="比例设置：" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="人民币(元)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding RmbRatioText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="80" Height="24" VerticalContentAlignment="Center" Margin="0,0,6,0"/>
+                    <TextBlock Text=":" VerticalAlignment="Center" Margin="0,0,6,0" FontWeight="Bold"/>
+                    <TextBlock Text="梦幻币(万)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding CoinRatioText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="80" Height="24" VerticalContentAlignment="Center"/>
+                </StackPanel>
+
+                <WrapPanel Orientation="Horizontal">
+                    <!-- 梦幻币 → 人民币 -->
+                    <TextBlock Text="梦幻币(万)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding DreamCoinInputText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="120" Height="24" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="→ 人民币(元)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding RmbFromCoinText, Mode=OneWay}"
+                             Width="110" Height="24" VerticalContentAlignment="Center"
+                             IsReadOnly="True" Background="#F0F0F0" Margin="0,0,20,0"/>
+
+                    <!-- 人民币 → 梦幻币 -->
+                    <TextBlock Text="人民币(元)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding RmbInputText, UpdateSourceTrigger=PropertyChanged}"
+                             Width="120" Height="24" VerticalContentAlignment="Center" Margin="0,0,8,0"/>
+                    <TextBlock Text="→ 梦幻币(万)" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                    <TextBox Text="{Binding CoinFromRmbText, Mode=OneWay}"
+                             Width="110" Height="24" VerticalContentAlignment="Center"
+                             IsReadOnly="True" Background="#F0F0F0"/>
+                </WrapPanel>
+            </StackPanel>
+        </Expander>
+
         <!-- 新增物品 -->
-        <GroupBox Grid.Row="1" Header="新增物品" Margin="0,0,0,10">
+        <GroupBox Grid.Row="2" Header="新增物品" Margin="0,0,0,10">
             <WrapPanel Orientation="Horizontal" Margin="10,8">
                 <TextBlock Text="物品名称：" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}"
@@ -109,7 +149,7 @@
         </GroupBox>
 
         <!-- 修改选中物品 -->
-        <GroupBox Grid.Row="2" Header="修改选中物品">
+        <GroupBox Grid.Row="3" Header="修改选中物品">
             <WrapPanel Orientation="Horizontal" Margin="10,8">
                 <TextBlock Text="物品名称：" VerticalAlignment="Center"/>
                 <TextBox Text="{Binding EditName, UpdateSourceTrigger=PropertyChanged}"
@@ -133,7 +173,7 @@
         </GroupBox>
 
         <!-- 操作提示 -->
-        <TextBlock Grid.Row="3" Text="{Binding StatusMessage}" Margin="5,10,0,0" FontSize="12">
+        <TextBlock Grid.Row="4" Text="{Binding StatusMessage}" Margin="5,10,0,0" FontSize="12">
             <TextBlock.Style>
                 <Style TargetType="TextBlock">
                     <Setter Property="Foreground" Value="#1A7F37"/>
