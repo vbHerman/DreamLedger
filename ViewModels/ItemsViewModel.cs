@@ -1,3 +1,4 @@
+using DreamLedger.Helpers;
 using DreamLedger.Models;
 using DreamLedger.Services.Data;
 using Microsoft.Data.Sqlite;
@@ -159,18 +160,34 @@ namespace DreamLedger.ViewModels
         }
 
         // ---------- 人民币 / 梦幻币双向换算 ----------
-        private string _rmbRatioText = "210";
+        // 比例持久化到共享配置 ExchangeRateStore，与记账页共用同一份值。
+        // 界面用本地字符串做编辑缓冲，解析成功才写回共享配置，避免每次按键回写导致光标跳动。
+        private string _rmbRatioText = ExchangeRateStore.RmbRatio.ToString("G");
         public string RmbRatioText
         {
             get => _rmbRatioText;
-            set { _rmbRatioText = value ?? string.Empty; OnPropertyChanged(); RecalculateRatio(); }
+            set
+            {
+                _rmbRatioText = value ?? string.Empty;
+                OnPropertyChanged();
+                if (double.TryParse(_rmbRatioText, out var rmb) && rmb > 0)
+                    ExchangeRateStore.Update(rmb, ExchangeRateStore.CoinRatioWan);
+                RecalculateRatio();
+            }
         }
 
-        private string _coinRatioText = "3000";
+        private string _coinRatioText = ExchangeRateStore.CoinRatioWan.ToString("G");
         public string CoinRatioText
         {
             get => _coinRatioText;
-            set { _coinRatioText = value ?? string.Empty; OnPropertyChanged(); RecalculateRatio(); }
+            set
+            {
+                _coinRatioText = value ?? string.Empty;
+                OnPropertyChanged();
+                if (double.TryParse(_coinRatioText, out var coin) && coin > 0)
+                    ExchangeRateStore.Update(ExchangeRateStore.RmbRatio, coin);
+                RecalculateRatio();
+            }
         }
 
         private string _dreamCoinInputText = string.Empty;
@@ -203,10 +220,10 @@ namespace DreamLedger.ViewModels
 
         private bool TryGetRatio(out double rmbRatio, out double coinRatio)
         {
-            // 分别解析，避免 && 短路使 out 参数在返回路径上未赋值（CS0177）
-            var rmbOk = double.TryParse(RmbRatioText, out rmbRatio);
-            var coinOk = double.TryParse(CoinRatioText, out coinRatio);
-            return rmbOk && coinOk && rmbRatio > 0 && coinRatio > 0;
+            // 直接取共享配置；界面缓冲未提交合法值时仍用已保存的比例
+            rmbRatio = ExchangeRateStore.RmbRatio;
+            coinRatio = ExchangeRateStore.CoinRatioWan;
+            return rmbRatio > 0 && coinRatio > 0;
         }
 
         /// <summary>人民币 = 梦幻币(万) × 人民币比例 ÷ 梦幻币比例(万)。</summary>
@@ -258,6 +275,18 @@ namespace DreamLedger.ViewModels
             SaveItemCommand = new RelayCommand(SaveItem, () => SelectedItem != null);
             DeleteItemCommand = new RelayCommand(DeleteItem, () => SelectedItem != null);
             LoadItems();
+
+            // 记账页修改兑换比例后，同步刷新本页显示
+            ExchangeRateStore.Changed += OnExchangeRateChanged;
+        }
+
+        private void OnExchangeRateChanged(object sender, EventArgs e)
+        {
+            _rmbRatioText = ExchangeRateStore.RmbRatio.ToString("G");
+            _coinRatioText = ExchangeRateStore.CoinRatioWan.ToString("G");
+            OnPropertyChanged(nameof(RmbRatioText));
+            OnPropertyChanged(nameof(CoinRatioText));
+            RecalculateRatio();
         }
 
         // 名称包含输入文字即匹配；留空显示全部

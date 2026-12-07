@@ -1,4 +1,4 @@
-﻿using DreamLedger.Models;
+using DreamLedger.Models;
 using Microsoft.EntityFrameworkCore;
 using System;
 using System.Collections.Generic;
@@ -26,9 +26,11 @@ namespace DreamLedger.Services.Data
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
-            // 种子数据：默认点卡单价（1.43 两/点）
+            // 种子数据：默认点卡单价（1.43 两/点）与人民币/梦幻币兑换比例（210 : 3000 万）
             modelBuilder.Entity<Config>().HasData(
-                new Config { Id = 1, Key = "PointCardPrice", Value = "1.43", Description = "每点点卡对应的现金（两）" }
+                new Config { Id = 1, Key = "PointCardPrice", Value = "1.43", Description = "每点点卡对应的现金（两）" },
+                new Config { Id = 2, Key = "ExchangeRatioRmb", Value = "210", Description = "兑换比例：人民币（元）" },
+                new Config { Id = 3, Key = "ExchangeRatioCoinWan", Value = "3000", Description = "兑换比例：梦幻币（万）" }
             );
         }
     }

@@ -1,4 +1,4 @@
-﻿using DreamLedger.Models;
+using DreamLedger.Models;
 using DreamLedger.Services.Data;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -36,6 +36,29 @@ namespace DreamLedger.Helpers
                     Key = "PointCardPrice",
                     Value = "1.43",
                     Description = "每点点卡对应的现金（两）"
+                });
+                db.SaveChanges();
+            }
+
+            // 人民币与梦幻币兑换比例（记账页与物品库页共用）
+            if (!db.Configs.Any(c => c.Key == ExchangeRateStore.RmbKey))
+            {
+                db.Configs.Add(new Config
+                {
+                    Key = ExchangeRateStore.RmbKey,
+                    Value = ExchangeRateStore.DefaultRmb.ToString("G"),
+                    Description = "兑换比例：人民币（元）"
+                });
+                db.SaveChanges();
+            }
+
+            if (!db.Configs.Any(c => c.Key == ExchangeRateStore.CoinKey))
+            {
+                db.Configs.Add(new Config
+                {
+                    Key = ExchangeRateStore.CoinKey,
+                    Value = ExchangeRateStore.DefaultCoinWan.ToString("G"),
+                    Description = "兑换比例：梦幻币（万）"
                 });
                 db.SaveChanges();
             }

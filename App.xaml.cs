@@ -58,6 +58,9 @@ namespace DreamLedger
                 await dbContext.Database.EnsureCreatedAsync();   // 如果数据库不存在则创建，并应用 HasData 种子
             }
 
+            // 加载共享兑换比例（记账页与物品库页共用），必须在 EnsureCreated 之后
+            Helpers.ExchangeRateStore.Load();
+
             // 创建主窗口，从容器获取 MainViewModel
             var mainWindow = new MainWindow
             {

@@ -1,4 +1,4 @@
-﻿using DreamLedger.Helpers;                  // 引用 DatabaseHelper
+using DreamLedger.Helpers;                  // 引用 DatabaseHelper
 using DreamLedger.Models;
 using DreamLedger.Services.Data;
 using Microsoft.EntityFrameworkCore;
@@ -175,6 +175,16 @@ namespace DreamLedger.ViewModels
 
             // 初始显示清零
             ResetTimer();
+
+            // 物品库页修改兑换比例后，同步刷新本页显示与计算
+            ExchangeRateStore.Changed += OnExchangeRateChanged;
+        }
+
+        private void OnExchangeRateChanged(object sender, EventArgs e)
+        {
+            OnPropertyChanged(nameof(RatioRmb));
+            OnPropertyChanged(nameof(RatioCoinWan));
+            Recalculate();
         }
 
         // ---------- 物品模糊查询 ----------
@@ -411,18 +421,29 @@ namespace DreamLedger.ViewModels
             CoinIncomeWan = hasValue ? sum : null;
         }
 
-        private double _ratioRmb = 210;
+        // 比例人民币 / 比例游戏币（万）：读写共享配置 ExchangeRateStore，与物品库页共用同一份值
         public double RatioRmb
         {
-            get => _ratioRmb;
-            set { _ratioRmb = value; OnPropertyChanged(); Recalculate(); }
+            get => ExchangeRateStore.RmbRatio;
+            set
+            {
+                if (value <= 0 || Math.Abs(value - ExchangeRateStore.RmbRatio) < 1e-9) return;
+                ExchangeRateStore.Update(value, ExchangeRateStore.CoinRatioWan);
+                OnPropertyChanged();
+                Recalculate();
+            }
         }
 
-        private double _ratioCoinWan = 3000;
         public double RatioCoinWan
         {
-            get => _ratioCoinWan;
-            set { _ratioCoinWan = value; OnPropertyChanged(); Recalculate(); }
+            get => ExchangeRateStore.CoinRatioWan;
+            set
+            {
+                if (value <= 0 || Math.Abs(value - ExchangeRateStore.CoinRatioWan) < 1e-9) return;
+                ExchangeRateStore.Update(ExchangeRateStore.RmbRatio, value);
+                OnPropertyChanged();
+                Recalculate();
+            }
         }
 
         private double _pointsPerHour = 6;

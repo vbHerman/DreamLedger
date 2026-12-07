@@ -27,6 +27,7 @@ description: 在本仓库（DreamLedger，.NET 8 WPF 梦幻西游记账助手）
 - **已引入但源码中完全未使用的包**：`CommunityToolkit.Mvvm`（8.2.2）与 `LiveChartsCore.SkiaSharpView.WPF`（2.0.0-rc2）。命令一律用自研 `Helpers/RelayCommand`（`CanExecuteChanged` 挂 `CommandManager.RequerySuggested`，无 `RaiseCanExecuteChanged`），ViewModel 一律手写 `INotifyPropertyChanged`。
 - **连接串唯一源头**：`Services/Data/DatabaseConfig.cs:6` 的 `"Data Source=ledger.db"`，在进程工作目录生成库文件。
 - **点卡单价种子 1.43 有两处维护**：`AppDbContext.OnModelCreating` 的 `HasData` 与 `DatabaseHelper.InitializeDatabase` 的补种子，改默认值时两处都要改；`RecordViewModel.LoadPointCardPrice` 读取失败兜底也是 1.43。
+- **人民币/梦幻币兑换比例是全局共享配置**：`Helpers/ExchangeRateStore.cs` 静态持有 `RmbRatio`/`CoinRatioWan`，持久化到 Configs 表的 `ExchangeRatioRmb`（默认 210）与 `ExchangeRatioCoinWan`（默认 3000）。`App.OnStartup` 在 `EnsureCreatedAsync` 之后调用 `ExchangeRateStore.Load()`；记账页 `RecordViewModel.RatioRmb/RatioCoinWan` 与物品库页 `ItemsViewModel.RmbRatioText/CoinRatioText` 都读写它，任一处修改即写库并通过 `ExchangeRateStore.Changed` 事件通知另一处刷新。改默认值需同步 `ExchangeRateStore.DefaultRmb/DefaultCoinWan`、`AppDbContext` 的 `HasData`、`DatabaseHelper` 的补种子三处。
 
 ## 目录职责
 
@@ -73,7 +74,7 @@ dotnet run                      # 运行时在进程工作目录生成 ledger.db
 | 任务 | 改动点 |
 | --- | --- |
 | 新增一个页面 | `Views/XxxView.xaml(.cs)` → `ViewModels/XxxViewModel.cs` → `App.xaml.cs` 有效构造函数里注册 VM → `MainViewModel` 加命令并 **给 View 绑定 DataContext** → `MainWindow.xaml` 加按钮。不要改成 DataTemplate 导航。 |
-| 调整人民币/梦幻币换算 | 在 `ViewModels/ItemsViewModel.cs`（`RmbRatioText`/`CoinRatioText`/`DreamCoinInputText`/`RmbFromCoinText`/`RmbInputText`/`CoinFromRmbText` 与 `RecalculateRmb`/`RecalculateCoin`）+ `Views/ItemsView.xaml` 的换算 `Expander`（可折叠，默认展开）：默认比例 210 元 : 3000 万梦幻币，比例可改；**双向**换算——输入梦幻币(万)自动算人民币(元)，输入人民币(元)自动算梦幻币(万)，结果保留两位小数。 |
+| 调整人民币/梦幻币换算 | 比例是共享配置：改 `Helpers/ExchangeRateStore.cs`（键名/默认值/读写逻辑）。物品库页 UI 在 `Views/ItemsView.xaml` 的换算 `Expander`（可折叠，默认展开），属性在 `ViewModels/ItemsViewModel.cs`（`RmbRatioText`/`CoinRatioText`/`DreamCoinInputText`/`RmbFromCoinText`/`RmbInputText`/`CoinFromRmbText` 与 `RecalculateRmb`/`RecalculateCoin`）；**双向**换算，结果保留两位小数。记账页通过 `RecordViewModel.RatioRmb/RatioCoinWan` 读写同一份值。 |
 | 新增实体/表 | `Models/Xxx.cs` → `AppDbContext` 加 `DbSet` 和约束 → 删库重建 → 必须补 `EnsureTable`（旧库兼容 DDL），需要时补仓储/服务。 |
 | 调整记账/计时/收益计算 | `ViewModels/RecordViewModel.cs` + `Views/RecordView.xaml`；注意上文"两套并行计算"与共用时间字段的耦合。 |
 | 调整物品库/多选合计 | `Models/Item.cs`、`ViewModels/ItemsViewModel.cs`、`Views/ItemsView.xaml`；保留 `SelectedItem` 单选编辑/删除逻辑。 |
