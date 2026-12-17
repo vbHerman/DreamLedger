@@ -1,0 +1,11 @@
+{
+  "version": "0.3.0-rc.2",
+  "dist-tags": {
+    "alpha": "0.3.0-alpha.1",
+    "latest": "0.3.0-rc.2",
+    "next": "0.3.0-rc.2"
+  },
+  "bin": {
+    "dsh": "lib/bin.js"
+  }
+}

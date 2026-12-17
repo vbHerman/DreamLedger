@@ -17,7 +17,7 @@ namespace DreamLedger.ViewModels
 
         public ObservableCollection<Guide> Guides { get; } = new ObservableCollection<Guide>();
         public ObservableCollection<GuideCategoryNode> Categories { get; } = new ObservableCollection<GuideCategoryNode>();
-        public ObservableCollection<string> CategoryOptions { get; } = new ObservableCollection<string> { "副本", "活动", "技巧" };
+        public ObservableCollection<string> CategoryOptions { get; } = new ObservableCollection<string> { "副本", "活动", "技巧", "神器攻略" };
         public ObservableCollection<string> DifficultyOptions { get; } = new ObservableCollection<string> { "简单", "困难" };
 
         private string _searchText = string.Empty;
